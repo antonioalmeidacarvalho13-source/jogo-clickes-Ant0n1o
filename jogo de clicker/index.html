@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Jogo de Clicks</title>
+<style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    button { margin: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    #contador { font-size: 36px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div id="contador">0</div>
+<button onclick="clicar()">Clica!</button>
+<br>
+<button onclick="comprarUpgrade(upgrade1)">Comprar Mão Rápida (Nível <span id="nivel1">0</span>, Custo <span id="custo1">50</span>)</button>
+<button onclick="comprarUpgrade(upgrade2)">Comprar Autoclicker (Nível <span id="nivel2">0</span>, Custo <span id="custo2">100</span>)</button>
+
+<script>
+let cliques = 0;
+
+// Upgrades com nível máximo 5
+let upgrade1 = {
+    nome: "Mão Rápida",
+    nivel: 0,
+    nivelMax: 5,
+    custoBase: 50,
+    multiplicadorBase: 2,
+    get custo() { return this.nivel < this.nivelMax ? this.custoBase * (this.nivel + 1) : "MAX"; },
+    get multiplicador() { return this.multiplicadorBase * (this.nivel + 1); }
+};
+
+let upgrade2 = {
+    nome: "Autoclicker",
+    nivel: 0,
+    nivelMax: 5,
+    custoBase: 100,
+    cpsBase: 1,
+    get custo() { return this.nivel < this.nivelMax ? this.custoBase * (this.nivel + 1) : "MAX"; },
+    get cps() { return this.cpsBase * (this.nivel + 1); }
+};
+
+// Função de clique
+function clicar() {
+    let bonus = Math.random() < 0.1 ? 5 : 0; // 10% chance de +5 cliques
+    cliques += (upgrade1.nivel > 0 ? upgrade1.multiplicador : 1) + bonus;
+    atualizarDisplay();
+}
+
+// Comprar upgrades
+function comprarUpgrade(upgrade) {
+    if (upgrade.nivel >= upgrade.nivelMax) {
+        alert(upgrade.nome + " já está no nível máximo!");
+        return;
+    }
+    if (cliques >= upgrade.custo) {
+        cliques -= upgrade.custo;
+        upgrade.nivel++;
+        if (upgrade === upgrade2 && upgrade.nivel === 1) iniciarAutoclicker(); // inicia 1 vez
+        atualizarDisplay();
+    } else {
+        alert("Não tens cliques suficientes!");
+    }
+}
+
+// Autoclicker
+function iniciarAutoclicker() {
+    setInterval(() => {
+        cliques += upgrade2.cps;
+        atualizarDisplay();
+    }, 1000);
+}
+
+// Atualizar display
+function atualizarDisplay() {
+    document.getElementById("contador").innerText = cliques;
+    document.getElementById("nivel1").innerText = upgrade1.nivel;
+    document.getElementById("custo1").innerText = upgrade1.custo;
+    document.getElementById("nivel2").innerText = upgrade2.nivel;
+    document.getElementById("custo2").innerText = upgrade2.custo;
+}
+</script>
+
+</body>
+</html>
